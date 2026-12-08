@@ -1,0 +1,968 @@
+:host {
+  display: block;
+  min-height: 100vh;
+}
+
+.app-shell {
+  min-height: 100vh;
+  background:
+    linear-gradient(rgb(0 0 0 / 30%), transparent 22rem),
+    radial-gradient(circle at 78% -10%, rgb(201 164 92 / 13%), transparent 34rem), var(--background);
+}
+
+main {
+  width: min(1380px, calc(100% - 4rem));
+  margin: 0 auto;
+  padding: 3.8rem 0 5rem;
+}
+
+.page-heading,
+.panel-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.page-heading h1 {
+  margin: 0.55rem 0 0.7rem;
+  color: #fff;
+  font-size: clamp(2rem, 4vw, 3.5rem);
+  font-weight: 900;
+  letter-spacing: -0.055em;
+  line-height: 1;
+  text-transform: uppercase;
+}
+
+.page-heading > div > p:last-child {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.eyebrow {
+  margin: 0;
+  color: var(--gold-light);
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+.secondary-action,
+.charge-action,
+.empty-checkout button,
+.dialog-confirm {
+  border: 0;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #080808;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.secondary-action {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-height: 3.3rem;
+  padding: 0 1.45rem;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+}
+
+.secondary-action span {
+  font-size: 1.3rem;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 3.2rem;
+  border-block: 1px solid var(--graphite);
+}
+
+.metrics article {
+  display: grid;
+  min-height: 10.5rem;
+  padding: 1.35rem 1.5rem;
+  border-right: 1px solid var(--graphite);
+  background: rgb(32 32 32 / 48%);
+}
+
+.metrics article:first-child {
+  border-left: 1px solid var(--graphite);
+}
+
+.metrics small {
+  color: var(--gold);
+  font-size: 0.62rem;
+  font-weight: 800;
+}
+
+.metrics span,
+.metrics p {
+  color: var(--muted);
+  font-size: 0.68rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.metrics strong {
+  align-self: center;
+  font-size: clamp(1.7rem, 3vw, 2.45rem);
+  font-weight: 900;
+  letter-spacing: -0.05em;
+}
+
+.metrics p {
+  align-self: end;
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.status-message {
+  margin: 1rem 0 0;
+  padding: 0.9rem 1rem;
+  border: 1px solid rgb(213 119 119 / 45%);
+  color: #ffc0c0;
+  background: rgb(213 119 119 / 9%);
+}
+
+.workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(24rem, 0.8fr);
+  gap: 1px;
+  margin-top: 2rem;
+  overflow: hidden;
+  border: 1px solid var(--graphite);
+  background: var(--graphite);
+}
+
+.appointments-panel,
+.checkout-panel {
+  min-width: 0;
+  min-height: 42rem;
+  background: var(--surface);
+}
+
+.panel-heading {
+  min-height: 6rem;
+  padding: 1.4rem 1.6rem;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.panel-heading h2 {
+  margin: 0.35rem 0 0;
+  font-size: 1.25rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.panel-heading > span {
+  color: var(--muted);
+  font-size: 0.7rem;
+  text-transform: uppercase;
+}
+
+.appointment-list {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.appointment {
+  display: grid;
+  grid-template-columns: 4.7rem minmax(0, 1fr) auto;
+  width: 100%;
+  min-height: 5.6rem;
+  align-items: center;
+  gap: 1.1rem;
+  padding: 1rem 1.6rem;
+  border: 0;
+  border-bottom: 1px solid var(--graphite);
+  background: transparent;
+  text-align: left;
+  transition:
+    background 160ms ease,
+    box-shadow 160ms ease;
+}
+
+.appointment:hover:not(:disabled) {
+  background: var(--surface-raised);
+}
+
+.appointment--selected {
+  background: rgb(201 164 92 / 8%);
+  box-shadow: inset 4px 0 var(--gold);
+}
+
+.appointment--paid {
+  opacity: 0.48;
+}
+
+.appointment time {
+  color: var(--gold-light);
+  font-size: 0.84rem;
+  font-weight: 800;
+}
+
+.appointment-main,
+.appointment-price {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.appointment-price {
+  justify-items: end;
+}
+
+.appointment-main small,
+.appointment-price small,
+.customer-card small,
+.line-item small {
+  color: var(--muted);
+  font-size: 0.7rem;
+}
+
+.status-paid {
+  color: var(--success) !important;
+}
+
+.empty-list,
+.empty-cart {
+  padding: 2rem;
+  color: var(--muted);
+  text-align: center;
+}
+
+.draft-badge {
+  padding: 0.5rem 0.85rem;
+  border: 1px solid rgb(201 164 92 / 55%);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.customer-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  margin: 1.4rem 1.6rem 0;
+  padding: 1rem;
+  border: 1px solid var(--graphite);
+  background: var(--surface-raised);
+}
+
+.customer-card > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.avatar {
+  display: grid;
+  width: 2.65rem;
+  height: 2.65rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--gold);
+  color: #080808;
+  font-weight: 900;
+}
+
+.cart-lines {
+  margin-top: 0.5rem;
+}
+
+.line-item {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0 1.6rem;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.line-item > div {
+  display: grid;
+  gap: 0.3rem;
+}
+
+.remove-service {
+  display: grid;
+  width: 1.9rem;
+  height: 1.9rem;
+  place-items: center;
+  border: 1px solid var(--graphite);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+}
+
+.service-picker {
+  display: grid;
+  gap: 0.7rem;
+  margin: 1rem 1.6rem;
+}
+
+.service-picker > strong,
+.payment-methods legend {
+  color: var(--muted);
+  font-size: 0.65rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.service-picker > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.service-picker button {
+  display: flex;
+  min-height: 3.1rem;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.65rem 0.75rem;
+  border: 1px solid var(--graphite);
+  background: var(--surface-raised);
+  text-align: left;
+}
+
+.service-picker button:hover {
+  border-color: var(--gold);
+}
+
+.service-picker small {
+  color: var(--gold-light);
+  white-space: nowrap;
+}
+
+.totals {
+  display: grid;
+  gap: 0.55rem;
+  margin: 0 1.6rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--graphite);
+  color: var(--muted);
+  font-size: 0.76rem;
+}
+
+.totals > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.totals .total-row {
+  margin-top: 0.45rem;
+  color: var(--foreground);
+  font-size: 1rem;
+}
+
+.total-row strong:last-child {
+  color: var(--gold-light);
+  font-size: 1.35rem;
+  font-weight: 900;
+}
+
+.payment-methods {
+  margin: 0 1.6rem;
+  padding: 0;
+  border: 0;
+}
+
+.payment-methods legend {
+  margin-bottom: 0.75rem;
+  font-weight: 700;
+}
+
+.payment-methods > div {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.55rem;
+}
+
+.payment-methods label {
+  position: relative;
+  display: grid;
+  min-height: 5rem;
+  place-items: center;
+  align-content: center;
+  gap: 0.35rem;
+  border: 1px solid var(--graphite);
+  background: #171717;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  transition:
+    border-color 150ms ease,
+    background 150ms ease;
+}
+
+.payment-methods input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.payment-method--selected {
+  border-color: var(--gold) !important;
+  background: rgb(201 164 92 / 10%) !important;
+  color: var(--foreground) !important;
+}
+
+.payment-logo {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+}
+
+.payment-logo svg,
+.dialog-icon svg {
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+}
+
+.payment-logo text,
+.dialog-icon text {
+  fill: currentColor;
+  stroke: none;
+  font-size: 9px;
+  font-weight: 900;
+  text-anchor: middle;
+}
+
+.payment-logo--cash {
+  color: var(--gold-light);
+}
+
+.payment-logo--card {
+  color: #e8e8e8;
+}
+
+.payment-logo--bizum {
+  color: #00d9c5;
+}
+
+.payment-logo--bizum svg,
+.dialog-icon--bizum svg {
+  fill: currentColor;
+  stroke: none;
+}
+
+.checkout-actions {
+  display: grid;
+  grid-template-columns: 0.75fr 1.4fr;
+  gap: 0.6rem;
+  margin: 1.25rem 1.6rem 0;
+}
+
+.preview-action {
+  min-height: 3.8rem;
+  padding: 0 1rem;
+  border: 1px solid var(--graphite);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--foreground);
+  font-size: 0.65rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.preview-action:hover:not(:disabled) {
+  border-color: var(--gold);
+}
+
+.charge-action {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  width: 100%;
+  min-height: 3.8rem;
+  align-items: center;
+  gap: 0.8rem;
+  margin: 0;
+  padding: 0 1.35rem;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  text-align: left;
+}
+
+.charge-action strong {
+  font-size: 0.95rem;
+}
+
+.fiscal-note {
+  margin: 0.7rem 1.6rem 1.4rem;
+  color: var(--muted);
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.empty-checkout {
+  display: grid;
+  min-height: 42rem;
+  place-content: center;
+  justify-items: center;
+  padding: 3rem;
+  text-align: center;
+}
+
+.empty-checkout > span {
+  display: grid;
+  width: 3.4rem;
+  height: 3.4rem;
+  place-items: center;
+  border: 1px solid var(--gold);
+  border-radius: 50%;
+  color: var(--gold);
+}
+
+.empty-checkout > span svg {
+  width: 1.4rem;
+  height: 1.4rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-width: 1.8;
+}
+
+.empty-checkout h2 {
+  max-width: 25rem;
+  margin: 0.8rem 0 1.3rem;
+  font-size: 1.75rem;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  text-transform: uppercase;
+}
+
+.empty-checkout .eyebrow {
+  margin-top: 1.2rem;
+}
+
+.empty-checkout button {
+  min-height: 3rem;
+  padding: 0 1.2rem;
+  font-size: 0.68rem;
+}
+
+.payment-backdrop,
+.receipt-backdrop {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 1.5rem;
+  background: rgb(0 0 0 / 78%);
+  backdrop-filter: blur(10px);
+}
+
+.payment-dialog,
+.receipt-dialog {
+  width: min(100%, 30rem);
+  border: 1px solid var(--graphite);
+  background: var(--surface);
+  box-shadow: 0 30px 90px rgb(0 0 0 / 70%);
+}
+
+.payment-dialog {
+  position: relative;
+  padding: 2rem;
+  text-align: center;
+}
+
+.dialog-close {
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  width: 2.2rem;
+  height: 2.2rem;
+  border: 1px solid var(--graphite);
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 1.2rem;
+}
+
+.dialog-icon {
+  display: grid;
+  width: 4rem;
+  height: 4rem;
+  margin: 0 auto 1.2rem;
+  place-items: center;
+  border: 1px solid var(--graphite);
+  border-radius: 50%;
+  color: var(--gold-light);
+}
+
+.dialog-icon svg {
+  width: 2.25rem;
+  height: 2.25rem;
+}
+
+.dialog-icon--bizum {
+  color: #00d9c5;
+}
+
+.payment-dialog h2 {
+  margin: 0.55rem 0 0;
+  font-size: 1.7rem;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  text-transform: uppercase;
+}
+
+.dialog-total {
+  margin: 0.8rem 0 1.5rem;
+  color: var(--gold-light);
+  font-size: 2.4rem;
+  font-weight: 900;
+  letter-spacing: -0.06em;
+}
+
+.cash-input {
+  display: grid;
+  gap: 0.5rem;
+  text-align: left;
+}
+
+.cash-input > span:first-child {
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.cash-input > span:last-child {
+  display: flex;
+  align-items: center;
+  border: 1px solid var(--graphite);
+  background: #111;
+  padding-right: 1rem;
+  color: var(--gold-light);
+  font-weight: 800;
+}
+
+.cash-input input {
+  width: 100%;
+  padding: 0.9rem 1rem;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  color: var(--foreground);
+}
+
+.change-row {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.75rem;
+  padding: 0.85rem 0;
+  border-bottom: 1px solid var(--graphite);
+}
+
+.drawer-message {
+  margin: 1rem 0 0;
+  padding: 0.8rem;
+  border: 1px solid rgb(201 164 92 / 45%);
+  background: rgb(201 164 92 / 8%);
+  color: var(--gold-light);
+  font-size: 0.72rem;
+  line-height: 1.5;
+}
+
+.payment-steps {
+  display: grid;
+  gap: 0.7rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  text-align: left;
+}
+
+.payment-steps li {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.payment-steps span {
+  display: grid;
+  width: 1.8rem;
+  height: 1.8rem;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--graphite);
+  border-radius: 50%;
+  color: var(--gold-light);
+  font-size: 0.65rem;
+  font-weight: 800;
+}
+
+.dialog-actions {
+  display: grid;
+  grid-template-columns: 0.8fr 1.4fr;
+  gap: 0.6rem;
+  margin-top: 1.5rem;
+}
+
+.dialog-actions button {
+  min-height: 3.2rem;
+  padding: 0 1rem;
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.dialog-cancel {
+  border: 1px solid var(--graphite);
+  background: transparent;
+}
+
+.receipt-dialog {
+  overflow: hidden;
+}
+
+.receipt-paper {
+  margin: 1rem;
+  padding: 2rem;
+  background: #f7f3ea;
+  color: #181613;
+}
+
+.receipt-paper header {
+  text-align: center;
+}
+
+.receipt-paper h2 {
+  margin: 0.4rem 0;
+  font-size: 1.1rem;
+}
+
+.receipt-paper header span {
+  padding: 0.2rem 0.45rem;
+  border: 1px solid #b9afa0;
+  border-radius: 999px;
+  color: #6a6155;
+  font-size: 0.58rem;
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.receipt-brand {
+  margin: 0;
+  font-size: 0.8rem;
+  font-weight: 900;
+  letter-spacing: 0.16em;
+}
+
+.receipt-meta,
+.receipt-totals {
+  display: grid;
+  gap: 0.45rem;
+  margin: 1.4rem 0 0;
+  font-size: 0.7rem;
+}
+
+.receipt-meta div,
+.receipt-totals div,
+.receipt-line {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.receipt-meta dt,
+.receipt-totals dt,
+.receipt-line small,
+.receipt-paper footer {
+  color: #746b5f;
+}
+
+.receipt-meta dd,
+.receipt-totals dd {
+  margin: 0;
+  text-align: right;
+}
+
+.receipt-line {
+  margin-top: 1.2rem;
+  padding: 0.9rem 0;
+  border-block: 1px dashed #b9afa0;
+  font-size: 0.75rem;
+}
+
+.receipt-line div {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.receipt-total {
+  margin-top: 0.4rem;
+  padding-top: 0.65rem;
+  border-top: 1px solid #c9c0b3;
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.receipt-paper footer {
+  margin-top: 1.5rem;
+  font-size: 0.62rem;
+  text-align: center;
+}
+
+.receipt-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.5fr;
+  gap: 0.6rem;
+  padding: 0 1rem 1rem;
+}
+
+.receipt-actions button {
+  min-height: 3rem;
+  border: 1px solid var(--graphite);
+  font-weight: 800;
+  text-transform: uppercase;
+}
+
+.receipt-close {
+  background: transparent;
+}
+
+.receipt-print {
+  border-color: var(--gold) !important;
+  background: var(--gold);
+  color: #080808;
+}
+
+@media (max-width: 960px) {
+  main {
+    width: min(100% - 2rem, 1380px);
+    padding-top: 2.5rem;
+  }
+
+  .metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .appointments-panel,
+  .checkout-panel {
+    min-height: auto;
+  }
+}
+
+@media (max-width: 580px) {
+  main {
+    width: min(100% - 1rem, 1380px);
+    padding-top: 2rem;
+  }
+
+  .page-heading {
+    align-items: flex-end;
+  }
+
+  .page-heading h1 {
+    font-size: 2.25rem;
+  }
+
+  .secondary-action {
+    width: 3.2rem;
+    padding: 0;
+    justify-content: center;
+    font-size: 0;
+  }
+
+  .secondary-action span {
+    font-size: 1.5rem;
+  }
+
+  .metrics article {
+    min-height: 8.5rem;
+    padding: 1rem;
+  }
+
+  .appointment {
+    grid-template-columns: 3.7rem minmax(0, 1fr);
+    padding-inline: 1rem;
+  }
+
+  .appointment-price {
+    grid-column: 2;
+    justify-items: start;
+  }
+
+  .service-picker > div,
+  .payment-methods > div {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-methods label {
+    grid-template-columns: auto 1fr;
+    min-height: 3.3rem;
+    justify-content: start;
+    padding: 0 1rem;
+  }
+
+  .dialog-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout-actions {
+    grid-template-columns: 1fr;
+  }
+
+  .payment-dialog {
+    padding: 1.5rem;
+  }
+}
+
+@media print {
+  .app-shell > :not(.receipt-backdrop),
+  .receipt-actions {
+    display: none !important;
+  }
+
+  .receipt-backdrop {
+    position: static;
+    display: block;
+    padding: 0;
+    background: transparent;
+  }
+
+  .receipt-dialog {
+    width: 80mm;
+    border: 0;
+    box-shadow: none;
+  }
+
+  .receipt-paper {
+    margin: 0;
+    padding: 8mm 6mm;
+  }
+}

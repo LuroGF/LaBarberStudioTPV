@@ -1,0 +1,128 @@
+:host {
+  display: block;
+}
+
+.topbar {
+  position: sticky;
+  z-index: 10;
+  top: 0;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  min-height: 5rem;
+  padding: 0 2.5rem;
+  border-bottom: 1px solid rgb(62 62 62 / 75%);
+  background: rgb(17 17 17 / 88%);
+  backdrop-filter: blur(18px);
+}
+
+app-brand-mark {
+  --brand-logo-width: 9.5rem;
+}
+
+nav {
+  display: flex;
+  align-self: stretch;
+  gap: 2.3rem;
+}
+
+nav a {
+  position: relative;
+  display: grid;
+  place-items: center;
+  color: var(--muted);
+  font-size: 0.66rem;
+  font-weight: 800;
+  letter-spacing: 0.13em;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+nav a:hover,
+nav a.active {
+  color: #fff;
+}
+
+nav a.active::after {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 2px;
+  background: var(--gold);
+  content: '';
+}
+
+.session {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.55rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+}
+
+.session button {
+  display: flex;
+  min-height: 2.45rem;
+  margin-left: 0.45rem;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0 0.85rem;
+  border: 1px solid var(--graphite);
+  border-radius: 999px;
+  background: transparent;
+  color: var(--gold-light);
+  font-size: 0.68rem;
+  font-weight: 800;
+}
+
+.logout svg {
+  width: 1rem;
+  height: 1rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-width: 1.8;
+}
+
+.session button:hover {
+  border-color: var(--gold);
+}
+
+.online-dot {
+  width: 0.42rem;
+  height: 0.42rem;
+  border-radius: 50%;
+  background: var(--gold);
+  box-shadow: 0 0 0 3px rgb(201 164 92 / 13%);
+}
+
+@media (max-width: 720px) {
+  .topbar {
+    grid-template-columns: 1fr auto;
+    padding: 0 1rem;
+  }
+
+  nav {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    height: 3.2rem;
+    justify-content: center;
+  }
+
+  .session > span:not(.online-dot) {
+    display: none;
+  }
+
+  .logout span {
+    display: none;
+  }
+
+  .session button {
+    width: 2.45rem;
+    justify-content: center;
+    padding: 0;
+  }
+}

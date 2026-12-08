@@ -1,0 +1,18 @@
+<header class="topbar">
+  <app-brand-mark />
+  <nav aria-label="Secciones del TPV">
+    <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Caja</a>
+    <a routerLink="/ventas" routerLinkActive="active">Ventas</a>
+    <a routerLink="/cierre" routerLinkActive="active">Cierre</a>
+  </nav>
+  <div class="session">
+    <span class="online-dot" aria-hidden="true"></span>
+    <span>{{ auth.profileName() ?? auth.userEmail() ?? 'Equipo' }}</span>
+    <button type="button" class="logout" (click)="signOut()" aria-label="Cerrar sesión">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M10 5H5v14h5M14 8l4 4-4 4M8 12h10"></path>
+      </svg>
+      <span>Cerrar sesión</span>
+    </button>
+  </div>
+</header>

@@ -1,0 +1,87 @@
+<app-pos-header />
+<main>
+  <header class="page-heading">
+    <div><p class="eyebrow">Administración</p><h1>Ventas y facturas</h1><p>Histórico, reimpresión y emisión fiscal</p></div>
+    <button type="button" class="secondary" (click)="settingsOpen.set(!settingsOpen())">Datos fiscales</button>
+  </header>
+
+  @if (store.error()) { <p class="notice notice--error" role="alert">{{ store.error() }}</p> }
+  @if (!store.fiscalReady()) {
+    <p class="notice">Completa el nombre legal, NIF y domicilio antes de emitir facturas.</p>
+  }
+
+  @if (settingsOpen()) {
+    <section class="settings-card" aria-labelledby="settings-title">
+      <div><p class="eyebrow">Emisor</p><h2 id="settings-title">Configuración fiscal</h2></div>
+      <form [formGroup]="settingsForm" (ngSubmit)="saveSettings()">
+        <label>Nombre o razón social<input formControlName="legalName" autocomplete="organization" /></label>
+        <label>NIF<input formControlName="taxId" autocomplete="off" /></label>
+        <label class="wide">Domicilio fiscal<input formControlName="legalAddress" autocomplete="street-address" /></label>
+        <label>Serie simplificadas<input formControlName="simplifiedInvoiceSeries" /></label>
+        <label>Serie completas<input formControlName="fullInvoiceSeries" /></label>
+        <div class="form-actions"><button type="button" (click)="settingsOpen.set(false)">Cancelar</button><button type="submit" [disabled]="store.working()">Guardar datos</button></div>
+      </form>
+      <p class="compliance-note">La emisión local conserva numeración y huella encadenada. La remisión VERI*FACTU a AEAT todavía no está configurada.</p>
+    </section>
+  }
+
+  <section class="sales-card" aria-labelledby="sales-title">
+    <div class="section-heading"><div><p class="eyebrow">Registro</p><h2 id="sales-title">Últimas ventas</h2></div><span>{{ store.sales().length }} operaciones</span></div>
+    @if (store.loading()) { <p class="empty">Cargando ventas…</p> }
+    @else {
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Fecha</th><th>Cliente / servicio</th><th>Pago</th><th>Total</th><th>Documento</th><th></th></tr></thead>
+          <tbody>
+            @for (sale of store.sales(); track sale.id) {
+              <tr>
+                <td><time [dateTime]="sale.paidAt">{{ sale.paidAt | date: 'dd/MM/yyyy HH:mm' : undefined : 'es-ES' }}</time></td>
+                <td><strong>{{ sale.customerName }}</strong><small>{{ sale.description }}</small></td>
+                <td>{{ paymentLabel(sale.paymentMethod) }}</td>
+                <td><strong>{{ sale.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</strong></td>
+                <td>
+                  @if (sale.fiscalDocument; as document) { <span class="document-number">{{ document.documentNumber }}</span> }
+                  @else { <span class="pending">Sin factura</span> }
+                </td>
+                <td class="actions">
+                  @if (sale.fiscalDocument; as document) {
+                    <button type="button" (click)="store.showDocument(document)">Reimprimir</button>
+                  } @else {
+                    <button type="button" [disabled]="!store.fiscalReady() || store.working()" (click)="issueSimplified(sale)">Simplificada</button>
+                    <button type="button" [disabled]="!store.fiscalReady() || store.working()" (click)="openFullInvoice(sale)">Completa</button>
+                  }
+                </td>
+              </tr>
+            } @empty { <tr><td colspan="6" class="empty">Todavía no hay ventas registradas.</td></tr> }
+          </tbody>
+        </table>
+      </div>
+    }
+  </section>
+</main>
+
+@if (fullInvoiceSale(); as sale) {
+  <div class="modal-backdrop"><section class="modal" role="dialog" aria-modal="true" aria-labelledby="customer-title">
+    <p class="eyebrow">Factura completa</p><h2 id="customer-title">Datos fiscales del cliente</h2><p>{{ sale.customerName }} · {{ sale.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</p>
+    <form [formGroup]="customerForm" (ngSubmit)="issueFull()">
+      <label>Nombre o razón social<input formControlName="name" /></label>
+      <label>NIF/CIF<input formControlName="taxId" /></label>
+      <label>Domicilio fiscal<textarea formControlName="address" rows="3"></textarea></label>
+      <div class="form-actions"><button type="button" (click)="fullInvoiceSale.set(null)">Cancelar</button><button type="submit" [disabled]="store.working()">Emitir factura</button></div>
+    </form>
+  </section></div>
+}
+
+@if (store.selectedDocument(); as document) {
+  <div class="modal-backdrop invoice-backdrop"><section class="invoice-dialog" role="dialog" aria-modal="true" aria-labelledby="invoice-title">
+    <article class="invoice-paper">
+      <header><p>LA BARBER STUDIO</p><h2 id="invoice-title">{{ document.kind === 'full' ? 'Factura' : 'Factura simplificada' }}</h2><strong>{{ document.documentNumber }}</strong></header>
+      <dl class="invoice-meta"><div><dt>Emisor</dt><dd>{{ document.issuerName }}<br />NIF {{ document.issuerTaxId }}<br />{{ document.issuerAddress }}</dd></div><div><dt>Fecha</dt><dd>{{ document.issuedAt | date: 'dd/MM/yyyy HH:mm' : undefined : 'es-ES' }}</dd></div></dl>
+      @if (document.kind === 'full') { <dl class="invoice-meta"><div><dt>Cliente</dt><dd>{{ document.customerName }}<br />NIF {{ document.customerTaxId }}<br />{{ document.customerAddress }}</dd></div></dl> }
+      <div class="invoice-line"><span>{{ document.description }}</span><strong>{{ document.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</strong></div>
+      <dl class="invoice-totals"><div><dt>Base imponible</dt><dd>{{ document.subtotalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd></div><div><dt>IVA {{ document.taxRateBps / 100 }}%</dt><dd>{{ document.taxCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd></div><div><dt>Total</dt><dd>{{ document.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd></div></dl>
+      <footer>Forma de pago: {{ paymentLabel(document.paymentMethod) }} · Integración AEAT: pendiente de configuración</footer>
+    </article>
+    <div class="invoice-actions"><button type="button" (click)="store.dismissDocument()">Cerrar</button><button type="button" (click)="printDocument()">Imprimir</button></div>
+  </section></div>
+}

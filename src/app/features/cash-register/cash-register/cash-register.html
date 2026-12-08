@@ -1,0 +1,556 @@
+<div class="app-shell">
+  <app-pos-header />
+
+  <main id="caja">
+    <section class="page-heading" aria-labelledby="page-title">
+      <div>
+        <p class="eyebrow">Punto de venta</p>
+        <h1 id="page-title">Caja de hoy</h1>
+        <p>{{ today | date: "EEEE, d 'de' MMMM" : undefined : 'es-ES' }}</p>
+      </div>
+      <button class="secondary-action" type="button" (click)="store.beginWalkIn()">
+        <span aria-hidden="true">+</span>
+        Venta sin cita
+      </button>
+    </section>
+
+    <section class="metrics" aria-label="Resumen de caja">
+      <article>
+        <small>01</small>
+        <span>Cobrado hoy</span>
+        <strong>{{
+          store.collectedTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+        }}</strong>
+        <p>{{ store.mode() === 'live' ? 'Ventas registradas' : 'Datos de demostración' }}</p>
+      </article>
+      <article>
+        <small>02</small>
+        <span>Pendiente</span>
+        <strong>{{ store.pendingCount() }}</strong>
+        <p>Citas por cobrar</p>
+      </article>
+      <article>
+        <small>03</small>
+        <span>Efectivo</span>
+        <strong>{{
+          store.collectedByMethod().cash / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+        }}</strong>
+        <p>En caja</p>
+      </article>
+      <article>
+        <small>04</small>
+        <span>Tarjeta + Bizum</span>
+        <strong>{{
+          (store.collectedByMethod().card + store.collectedByMethod().bizum) / 100
+            | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+        }}</strong>
+        <p>Pagos digitales</p>
+      </article>
+    </section>
+
+    @if (store.error()) {
+      <p class="status-message status-message--error" role="alert">{{ store.error() }}</p>
+    }
+
+    <div class="workspace">
+      <section class="appointments-panel" aria-labelledby="appointments-title">
+        <div class="panel-heading">
+          <div>
+            <p class="eyebrow">02 — Agenda</p>
+            <h2 id="appointments-title">Citas de hoy</h2>
+          </div>
+          <span>{{ store.appointments().length }} citas</span>
+        </div>
+
+        <ul class="appointment-list">
+          @for (appointment of store.appointments(); track appointment.id) {
+            <li>
+              <button
+                type="button"
+                class="appointment"
+                [class.appointment--selected]="store.selectedAppointment()?.id === appointment.id"
+                [class.appointment--paid]="appointment.paymentStatus === 'paid'"
+                [disabled]="appointment.paymentStatus === 'paid'"
+                (click)="store.selectAppointment(appointment.id)"
+              >
+                <time [dateTime]="appointment.startsAt">{{ time(appointment.startsAt) }}</time>
+                <span class="appointment-main">
+                  <strong>{{ appointment.customerName }}</strong>
+                  <small>{{ appointment.serviceName }}</small>
+                </span>
+                <span class="appointment-price">
+                  <strong>{{
+                    appointment.priceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+                  }}</strong>
+                  <small [class.status-paid]="appointment.paymentStatus === 'paid'">
+                    {{ appointment.paymentStatus === 'paid' ? 'Cobrada' : 'Por cobrar' }}
+                  </small>
+                </span>
+              </button>
+            </li>
+          } @empty {
+            <li class="empty-list">No hay citas para hoy.</li>
+          }
+        </ul>
+      </section>
+
+      <aside class="checkout-panel" aria-labelledby="checkout-title">
+        @if (store.saleMode()) {
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">03 — Ticket actual</p>
+              <h2 id="checkout-title">Preparar cobro</h2>
+            </div>
+            <button class="draft-badge" type="button" (click)="store.cancelCurrentSale()">
+              Cancelar
+            </button>
+          </div>
+
+          <div class="customer-card">
+            <span class="avatar" aria-hidden="true">{{
+              store.selectedAppointment()
+                ? store.selectedAppointment()!.customerName.slice(0, 1)
+                : '+'
+            }}</span>
+            <div>
+              @if (store.selectedAppointment(); as selected) {
+                <strong>{{ selected.customerName }}</strong>
+                <small>Cita de las {{ time(selected.startsAt) }}</small>
+              } @else {
+                <strong>Cliente sin cita</strong>
+                <small>Venta directa</small>
+              }
+            </div>
+          </div>
+
+          <div class="cart-lines">
+            @for (line of store.cart(); track line.key) {
+              <div class="line-item">
+                <div>
+                  <strong>{{ line.description }}</strong>
+                  <small>{{ line.quantity }} servicio{{ line.quantity === 1 ? '' : 's' }}</small>
+                </div>
+                <strong>{{
+                  line.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+                }}</strong>
+                @if (line.removable) {
+                  <button
+                    type="button"
+                    class="remove-service"
+                    (click)="store.removeService(line.key)"
+                    [attr.aria-label]="'Quitar ' + line.description"
+                  >
+                    −
+                  </button>
+                }
+              </div>
+            } @empty {
+              <p class="empty-cart">Añade un servicio para continuar.</p>
+            }
+          </div>
+
+          <div class="service-picker" aria-label="Añadir servicios">
+            <strong>Añadir servicio</strong>
+            <div>
+              @for (service of store.services(); track service.id) {
+                <button type="button" (click)="store.addService(service.id)">
+                  <span>{{ service.name }}</span>
+                  <small>{{
+                    service.priceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+                  }}</small>
+                </button>
+              }
+            </div>
+          </div>
+
+          <div class="totals">
+            <div>
+              <span>Base imponible</span
+              ><span>{{
+                store.cartTotal() / 1.21 / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</span>
+            </div>
+            <div>
+              <span>IVA (21%)</span
+              ><span>{{
+                (store.cartTotal() - store.cartTotal() / 1.21) / 100
+                  | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</span>
+            </div>
+            <div class="total-row">
+              <strong>Total</strong
+              ><strong>{{
+                store.cartTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</strong>
+            </div>
+          </div>
+
+          <fieldset class="payment-methods">
+            <legend>Método de pago</legend>
+            <div>
+              @for (method of paymentMethods; track method.value) {
+                <label [class.payment-method--selected]="store.paymentMethod() === method.value">
+                  <input
+                    type="radio"
+                    name="payment-method"
+                    [value]="method.value"
+                    [checked]="store.paymentMethod() === method.value"
+                    (change)="selectPaymentMethod(method.value)"
+                  />
+                  <span class="payment-logo payment-logo--{{ method.value }}" aria-hidden="true">
+                    @switch (method.value) {
+                      @case ('cash') {
+                        <svg viewBox="0 0 32 32">
+                          <rect x="3" y="7" width="26" height="18" rx="3"></rect>
+                          <circle cx="16" cy="16" r="5"></circle>
+                          <path d="M7 11h2M23 21h2"></path>
+                          <text x="16" y="19.3">€</text>
+                        </svg>
+                      }
+                      @case ('card') {
+                        <svg viewBox="0 0 32 32">
+                          <rect x="3" y="6" width="26" height="20" rx="3"></rect>
+                          <path d="M3 12h26M8 20h7"></path>
+                          <path
+                            class="contactless"
+                            d="M21 17c2 2 2 4 0 6M24 15c3.5 3.5 3.5 7.5 0 11"
+                          ></path>
+                        </svg>
+                      }
+                      @case ('bizum') {
+                        <svg viewBox="0 0 32 32">
+                          <path d="M8 5h16l-5 8h6L12 27l4-10H7z"></path>
+                        </svg>
+                      }
+                    }
+                  </span>
+                  <span>{{ method.label }}</span>
+                </label>
+              }
+            </div>
+          </fieldset>
+
+          <div class="checkout-actions">
+            <button
+              class="preview-action"
+              type="button"
+              [disabled]="store.cartTotal() === 0"
+              (click)="openTicketPreview()"
+            >
+              Vista previa del ticket
+            </button>
+            <button
+              class="charge-action"
+              type="button"
+              [disabled]="!store.canCharge()"
+              (click)="openPaymentDialog()"
+            >
+              <span>Continuar al pago</span>
+              <strong>{{
+                store.cartTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</strong>
+              <span aria-hidden="true">→</span>
+            </button>
+          </div>
+          <p class="fiscal-note">
+            {{
+              store.mode() === 'live'
+                ? 'El cobro se registrará en Supabase.'
+                : 'El cobro es una simulación local.'
+            }}
+          </p>
+        } @else {
+          <div class="empty-checkout">
+            <span aria-hidden="true"
+              ><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"></path></svg
+            ></span>
+            <p class="eyebrow">Nuevo ticket</p>
+            <h2 id="checkout-title">Empieza por una cita o una venta directa.</h2>
+            <button type="button" (click)="store.beginWalkIn()">Crear venta sin cita</button>
+          </div>
+        }
+      </aside>
+    </div>
+  </main>
+
+  @if (ticketPreviewOpen()) {
+    <div class="receipt-backdrop receipt-backdrop--preview">
+      <section
+        class="receipt-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ticket-preview-title"
+      >
+        <div class="receipt-paper">
+          <header>
+            <p class="receipt-brand">LA BARBER STUDIO</p>
+            <h2 id="ticket-preview-title">Vista previa del ticket</h2>
+            <span>Borrador · No válido como justificante</span>
+          </header>
+          <dl class="receipt-meta">
+            <div>
+              <dt>Fecha</dt>
+              <dd>{{ today | date: 'dd/MM/yyyy · HH:mm' : undefined : 'es-ES' }}</dd>
+            </div>
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ store.selectedAppointment()?.customerName ?? 'Cliente sin cita' }}</dd>
+            </div>
+            <div>
+              <dt>Pago</dt>
+              <dd>{{ paymentMethodLabel(store.paymentMethod()) }}</dd>
+            </div>
+          </dl>
+          @for (item of store.cart(); track item.key) {
+            <div class="receipt-line">
+              <div>
+                <strong>{{ item.description }}</strong
+                ><small>{{ item.quantity }} × servicio</small>
+              </div>
+              <strong>{{
+                item.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</strong>
+            </div>
+          }
+          <dl class="receipt-totals">
+            <div>
+              <dt>Base imponible</dt>
+              <dd>
+                {{
+                  store.cartTotal() / 1.21 / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+                }}
+              </dd>
+            </div>
+            <div>
+              <dt>IVA (21%)</dt>
+              <dd>
+                {{
+                  (store.cartTotal() - store.cartTotal() / 1.21) / 100
+                    | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+                }}
+              </dd>
+            </div>
+            <div class="receipt-total">
+              <dt>Total</dt>
+              <dd>
+                {{ store.cartTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}
+              </dd>
+            </div>
+          </dl>
+          <footer>Gracias por confiar en La Barber Studio</footer>
+        </div>
+        <div class="receipt-actions">
+          <button type="button" class="receipt-close" (click)="closeTicketPreview()">Cerrar</button>
+          <button type="button" class="receipt-print" (click)="printReceipt()">
+            Imprimir prueba
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (paymentDialog(); as method) {
+    <div class="payment-backdrop">
+      <section
+        class="payment-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="payment-dialog-title"
+      >
+        <button
+          class="dialog-close"
+          type="button"
+          [disabled]="paymentPending()"
+          (click)="closePaymentDialog()"
+          aria-label="Cerrar pago"
+        >
+          ×
+        </button>
+
+        <div class="dialog-icon dialog-icon--{{ method }}" aria-hidden="true">
+          @switch (method) {
+            @case ('cash') {
+              <svg viewBox="0 0 32 32">
+                <rect x="3" y="7" width="26" height="18" rx="3"></rect>
+                <circle cx="16" cy="16" r="5"></circle>
+                <text x="16" y="19.3">€</text>
+              </svg>
+            }
+            @case ('card') {
+              <svg viewBox="0 0 32 32">
+                <rect x="3" y="6" width="26" height="20" rx="3"></rect>
+                <path d="M3 12h26M8 20h7"></path>
+                <path d="M21 17c2 2 2 4 0 6M24 15c3.5 3.5 3.5 7.5 0 11"></path>
+              </svg>
+            }
+            @case ('bizum') {
+              <svg viewBox="0 0 32 32"><path d="M8 5h16l-5 8h6L12 27l4-10H7z"></path></svg>
+            }
+          }
+        </div>
+
+        <p class="eyebrow">Confirmar pago</p>
+        <h2 id="payment-dialog-title">
+          @switch (method) {
+            @case ('cash') {
+              Cobro en efectivo
+            }
+            @case ('card') {
+              Pago con tarjeta
+            }
+            @case ('bizum') {
+              Pago por Bizum
+            }
+          }
+        </h2>
+        <p class="dialog-total">
+          {{ store.cartTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}
+        </p>
+
+        @switch (method) {
+          @case ('cash') {
+            <label class="cash-input">
+              <span>Importe recibido</span>
+              <span
+                ><input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  inputmode="decimal"
+                  placeholder="Importe exacto"
+                  [value]="cashReceived()"
+                  (input)="updateCashReceived($event)"
+                />
+                €</span
+              >
+            </label>
+            <div class="change-row">
+              <span>Cambio</span
+              ><strong>{{
+                changeCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</strong>
+            </div>
+            @if (drawerMessage()) {
+              <p class="drawer-message" role="status">{{ drawerMessage() }}</p>
+            }
+          }
+          @case ('card') {
+            <ol class="payment-steps">
+              <li><span>1</span>Introduce el importe en el datáfono.</li>
+              <li><span>2</span>Espera a que el pago sea aceptado.</li>
+              <li><span>3</span>Confirma aquí cuando veas “Operación aceptada”.</li>
+            </ol>
+          }
+          @case ('bizum') {
+            <ol class="payment-steps">
+              <li><span>1</span>Indica al cliente el teléfono del negocio.</li>
+              <li><span>2</span>Comprueba que el importe recibido sea correcto.</li>
+              <li><span>3</span>Confirma aquí para registrar la venta.</li>
+            </ol>
+          }
+        }
+
+        <div class="dialog-actions">
+          <button
+            type="button"
+            class="dialog-cancel"
+            [disabled]="paymentPending()"
+            (click)="closePaymentDialog()"
+          >
+            Cancelar
+          </button>
+          <button
+            type="button"
+            class="dialog-confirm"
+            [disabled]="paymentPending()"
+            (click)="confirmPayment()"
+          >
+            @if (paymentPending()) {
+              Procesando…
+            } @else if (method === 'cash' && drawerFallbackReady()) {
+              Cobrar sin cajón
+            } @else if (method === 'cash') {
+              Abrir cajón y cobrar
+            } @else {
+              Confirmar pago recibido
+            }
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (store.receipt(); as receipt) {
+    <div class="receipt-backdrop">
+      <section
+        class="receipt-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="receipt-title"
+      >
+        <div class="receipt-paper">
+          <header>
+            <p class="receipt-brand">LA BARBER STUDIO</p>
+            <h2 id="receipt-title">Justificante de pago</h2>
+            <span>Documento no fiscal</span>
+          </header>
+          <dl class="receipt-meta">
+            <div>
+              <dt>Referencia</dt>
+              <dd>{{ receipt.receiptNumber }}</dd>
+            </div>
+            <div>
+              <dt>Fecha</dt>
+              <dd>{{ receipt.paidAt | date: 'dd/MM/yyyy · HH:mm' : undefined : 'es-ES' }}</dd>
+            </div>
+            <div>
+              <dt>Cliente</dt>
+              <dd>{{ receipt.customerName }}</dd>
+            </div>
+            <div>
+              <dt>Pago</dt>
+              <dd>{{ paymentMethodLabel(receipt.paymentMethod) }}</dd>
+            </div>
+          </dl>
+          @for (item of receipt.items; track item.description) {
+            <div class="receipt-line">
+              <div>
+                <strong>{{ item.description }}</strong><small>{{ item.quantity }} × servicio</small>
+              </div>
+              <strong>{{
+                item.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
+              }}</strong>
+            </div>
+          }
+          <dl class="receipt-totals">
+            <div>
+              <dt>Base imponible</dt>
+              <dd>
+                {{ receipt.subtotalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}
+              </dd>
+            </div>
+            <div>
+              <dt>IVA ({{ receipt.taxRateBps / 100 }}%)</dt>
+              <dd>{{ receipt.taxCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd>
+            </div>
+            <div class="receipt-total">
+              <dt>Total pagado</dt>
+              <dd>
+                {{ receipt.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}
+              </dd>
+            </div>
+          </dl>
+          <footer>Gracias por confiar en La Barber Studio</footer>
+        </div>
+        <div class="receipt-actions">
+          <button type="button" class="receipt-close" (click)="store.dismissReceipt()">
+            Cerrar
+          </button>
+          <button type="button" class="receipt-print" (click)="printReceipt()">
+            Imprimir justificante
+          </button>
+        </div>
+      </section>
+    </div>
+  }
+</div>

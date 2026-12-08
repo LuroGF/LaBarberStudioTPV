@@ -1,0 +1,50 @@
+:root {
+  --background: #111;
+  --surface: #171717;
+  --surface-raised: #202020;
+  --graphite: #3e3e3e;
+  --foreground: #d9d9d9;
+  --muted: #9a9a9a;
+  --gold: #c9a45c;
+  --gold-light: #ead092;
+  --success: #72b58a;
+  --danger: #d57777;
+  color-scheme: dark;
+  font-family: 'Montserrat', system-ui, sans-serif;
+  font-synthesis: none;
+}
+
+* {
+  box-sizing: border-box;
+}
+html {
+  min-width: 320px;
+  background: var(--background);
+}
+body {
+  min-height: 100vh;
+  margin: 0;
+  background: var(--background);
+  color: var(--foreground);
+}
+button,
+input {
+  font: inherit;
+}
+button {
+  color: inherit;
+}
+button:not(:disabled),
+a,
+label:has(input:not(:disabled)) {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible + span {
+  outline: 2px solid var(--gold-light);
+  outline-offset: 3px;
+}

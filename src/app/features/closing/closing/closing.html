@@ -1,0 +1,23 @@
+<app-pos-header />
+<main>
+  <header class="page-heading"><div><p class="eyebrow">Control diario</p><h1>Cierre de caja</h1><p>Compara el efectivo registrado con el contado</p></div></header>
+  @if (store.error()) { <p class="notice notice--error" role="alert">{{ store.error() }}</p> }
+
+  <form class="closing-form" [formGroup]="form" (ngSubmit)="closeDay()">
+    <div class="form-heading"><div><p class="eyebrow">Arqueo</p><h2>Preparar cierre</h2></div><label>Fecha<input type="date" formControlName="businessDate" /></label></div>
+    <section class="metrics" aria-label="Resumen del día">
+      <article><span>Ventas</span><strong>{{ daySales().length }}</strong><small>Operaciones registradas</small></article>
+      <article><span>Total</span><strong>{{ dayTotal() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</strong><small>Todos los métodos</small></article>
+      <article><span>Efectivo esperado</span><strong>{{ dayByMethod('cash') / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</strong><small>Según pagos</small></article>
+      <article><span>Tarjeta + Bizum</span><strong>{{ (dayByMethod('card') + dayByMethod('bizum')) / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</strong><small>Pagos digitales</small></article>
+    </section>
+    @if (existingClosing(); as closing) {
+      <div class="closed-summary"><div><strong>Cierre realizado</strong><span>{{ closing.closedAt | date: 'dd/MM/yyyy HH:mm' : undefined : 'es-ES' }}</span></div><dl><div><dt>Contado</dt><dd>{{ closing.cashCountedCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd></div><div><dt>Diferencia</dt><dd [class.negative]="closing.cashDifferenceCents !== 0">{{ closing.cashDifferenceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</dd></div></dl></div>
+    } @else {
+      <div class="count-row"><label>Efectivo contado (€)<input type="number" min="0" step="0.01" formControlName="cashCountedEuros" /></label><button type="submit" [disabled]="store.working() || form.invalid">{{ store.working() ? 'Guardando…' : 'Cerrar caja' }}</button></div>
+      <p class="immutability-note">El cierre queda guardado como una fotografía inmutable del día. Revísalo antes de confirmar.</p>
+    }
+  </form>
+
+  <section class="history" aria-labelledby="history-title"><div class="section-heading"><div><p class="eyebrow">Histórico</p><h2 id="history-title">Cierres anteriores</h2></div></div><div class="table-scroll"><table><thead><tr><th>Fecha</th><th>Ventas</th><th>Total</th><th>Efectivo esperado</th><th>Contado</th><th>Diferencia</th></tr></thead><tbody>@for (closing of store.closings(); track closing.id) { <tr><td>{{ closing.businessDate | date: 'dd/MM/yyyy' }}</td><td>{{ closing.salesCount }}</td><td>{{ closing.totalCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</td><td>{{ closing.cashExpectedCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</td><td>{{ closing.cashCountedCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</td><td [class.negative]="closing.cashDifferenceCents !== 0">{{ closing.cashDifferenceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES' }}</td></tr> } @empty { <tr><td colspan="6" class="empty">Todavía no hay cierres guardados.</td></tr> }</tbody></table></div></section>
+</main>
