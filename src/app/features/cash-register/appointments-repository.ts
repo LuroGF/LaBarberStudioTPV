@@ -57,10 +57,12 @@ export class AppointmentsRepository {
   }
 
   async checkoutSale(input: CheckoutSaleInput): Promise<CheckoutResult> {
-    const { data, error } = await this.supabase.client.rpc('checkout_pos_sale', {
+    const { data, error } = await this.supabase.client.rpc('checkout_pos_sale_v2', {
       p_request_id: input.requestId,
       p_appointment_id: input.appointmentId,
-      p_service_ids: input.serviceIds,
+      p_items: input.items,
+      p_customer_name: input.customerName,
+      p_customer_phone: input.customerPhone,
       p_payment_method: input.paymentMethod,
     });
     if (error) throw error;

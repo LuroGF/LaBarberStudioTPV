@@ -117,11 +117,39 @@
                 <strong>{{ selected.customerName }}</strong>
                 <small>Cita de las {{ time(selected.startsAt) }}</small>
               } @else {
-                <strong>Cliente sin cita</strong>
-                <small>Venta directa</small>
+                <strong>Venta sin cita</strong>
+                <small>El nombre y teléfono son opcionales</small>
               }
             </div>
           </div>
+
+          @if (store.saleMode() === 'walk-in') {
+            <div class="walk-in-customer">
+              <label>
+                <span>Nombre del cliente</span>
+                <input
+                  type="text"
+                  maxlength="120"
+                  autocomplete="name"
+                  placeholder="Ej. Antonio"
+                  [value]="store.walkInCustomerName()"
+                  (input)="updateWalkInCustomer('name', $event)"
+                />
+              </label>
+              <label>
+                <span>Teléfono</span>
+                <input
+                  type="tel"
+                  maxlength="30"
+                  autocomplete="tel"
+                  inputmode="tel"
+                  placeholder="Ej. 600 000 000"
+                  [value]="store.walkInCustomerPhone()"
+                  (input)="updateWalkInCustomer('phone', $event)"
+                />
+              </label>
+            </div>
+          }
 
           <div class="cart-lines">
             @for (line of store.cart(); track line.key) {
@@ -158,8 +186,15 @@
                   <small>{{
                     service.priceCents / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
                   }}</small>
+                  @if (store.serviceQuantity(service.id); as quantity) {
+                    <b class="service-quantity">×{{ quantity }}</b>
+                  }
                 </button>
               }
+            </div>
+            <div class="adjustment-actions">
+              <button type="button" (click)="openAdjustmentDialog('discount')">+ Descuento</button>
+              <button type="button" (click)="openAdjustmentDialog('manual')">+ Importe libre</button>
             </div>
           </div>
 
@@ -294,7 +329,12 @@
             </div>
             <div>
               <dt>Cliente</dt>
-              <dd>{{ store.selectedAppointment()?.customerName ?? 'Cliente sin cita' }}</dd>
+              <dd>
+                {{ store.selectedAppointment()?.customerName ?? (store.walkInCustomerName() || 'Cliente sin cita') }}
+                @if (store.saleMode() === 'walk-in' && store.walkInCustomerPhone()) {
+                  <br />{{ store.walkInCustomerPhone() }}
+                }
+              </dd>
             </div>
             <div>
               <dt>Pago</dt>
@@ -424,12 +464,23 @@
                 €</span
               >
             </label>
+            <div class="cash-quick-actions" aria-label="Importes rápidos">
+              <button type="button" (click)="setCashReceivedCents(store.cartTotal())">
+                Importe exacto
+              </button>
+              <button type="button" (click)="setCashReceivedCents(1000)">10 €</button>
+              <button type="button" (click)="setCashReceivedCents(2000)">20 €</button>
+              <button type="button" (click)="setCashReceivedCents(5000)">50 €</button>
+            </div>
             <div class="change-row">
               <span>Cambio</span
               ><strong>{{
                 changeCents() / 100 | currency: 'EUR' : 'symbol' : '1.2-2' : 'es-ES'
               }}</strong>
             </div>
+            @if (!cashReceivedValid()) {
+              <p class="cash-warning" role="alert">El importe recibido es inferior al total.</p>
+            }
             @if (drawerMessage()) {
               <p class="drawer-message" role="status">{{ drawerMessage() }}</p>
             }
@@ -462,7 +513,7 @@
           <button
             type="button"
             class="dialog-confirm"
-            [disabled]="paymentPending()"
+            [disabled]="paymentPending() || (method === 'cash' && !cashReceivedValid())"
             (click)="confirmPayment()"
           >
             @if (paymentPending()) {
@@ -475,6 +526,28 @@
               Confirmar pago recibido
             }
           </button>
+        </div>
+      </section>
+    </div>
+  }
+
+  @if (adjustmentDialog(); as adjustment) {
+    <div class="payment-backdrop">
+      <section class="payment-dialog adjustment-dialog" role="dialog" aria-modal="true" aria-labelledby="adjustment-title">
+        <button class="dialog-close" type="button" (click)="closeAdjustmentDialog()" aria-label="Cerrar">×</button>
+        <p class="eyebrow">Ajustar ticket</p>
+        <h2 id="adjustment-title">{{ adjustment === 'discount' ? 'Añadir descuento' : 'Añadir importe libre' }}</h2>
+        <label class="adjustment-field">
+          <span>Concepto</span>
+          <input type="text" maxlength="120" [value]="adjustmentDescription()" (input)="updateAdjustment('description', $event)" />
+        </label>
+        <label class="adjustment-field">
+          <span>Importe (€)</span>
+          <input type="number" min="0.01" step="0.01" inputmode="decimal" [value]="adjustmentAmount()" (input)="updateAdjustment('amount', $event)" />
+        </label>
+        <div class="dialog-actions">
+          <button type="button" class="dialog-cancel" (click)="closeAdjustmentDialog()">Cancelar</button>
+          <button type="button" class="dialog-confirm" (click)="applyAdjustment()">Añadir al ticket</button>
         </div>
       </section>
     </div>
@@ -505,7 +578,7 @@
             </div>
             <div>
               <dt>Cliente</dt>
-              <dd>{{ receipt.customerName }}</dd>
+              <dd>{{ receipt.customerName }}@if (receipt.customerPhone) { <br />{{ receipt.customerPhone }} }</dd>
             </div>
             <div>
               <dt>Pago</dt>

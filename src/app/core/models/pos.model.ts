@@ -37,6 +37,7 @@ export interface TodayPosData {
 export interface ReceiptPreview {
   receiptNumber: string;
   customerName: string;
+  customerPhone: string | null;
   items: ReceiptLine[];
   totalCents: number;
   subtotalCents: number;
@@ -56,13 +57,24 @@ export interface ReceiptLine {
 export interface PosCartLine extends ReceiptLine {
   key: string;
   serviceId: string | null;
+  kind: 'appointment' | 'service' | 'manual' | 'discount';
   removable: boolean;
+}
+
+export interface CheckoutItemInput {
+  serviceId: string | null;
+  description: string;
+  quantity: number;
+  unitPriceCents: number;
+  kind: 'service' | 'manual' | 'discount';
 }
 
 export interface CheckoutSaleInput {
   requestId: string;
   appointmentId: string | null;
-  serviceIds: string[];
+  items: CheckoutItemInput[];
+  customerName: string | null;
+  customerPhone: string | null;
   paymentMethod: PaymentMethod;
 }
 

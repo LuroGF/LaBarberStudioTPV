@@ -268,6 +268,31 @@ main {
   gap: 0.3rem;
 }
 
+.walk-in-customer {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem;
+  margin: 0.7rem 1.6rem 1rem;
+}
+
+.walk-in-customer label,
+.adjustment-field {
+  display: grid;
+  gap: 0.4rem;
+  color: var(--muted);
+  font-size: 0.68rem;
+  font-weight: 700;
+}
+
+.walk-in-customer input,
+.adjustment-field input {
+  min-width: 0;
+  padding: 0.72rem 0.8rem;
+  border: 1px solid var(--graphite);
+  background: #101011;
+  color: var(--foreground);
+}
+
 .avatar {
   display: grid;
   width: 2.65rem;
@@ -331,6 +356,7 @@ main {
 }
 
 .service-picker button {
+  position: relative;
   display: flex;
   min-height: 3.1rem;
   align-items: center;
@@ -340,6 +366,37 @@ main {
   border: 1px solid var(--graphite);
   background: var(--surface-raised);
   text-align: left;
+}
+
+.service-quantity {
+  position: absolute;
+  top: -0.45rem;
+  right: -0.35rem;
+  display: grid;
+  min-width: 1.55rem;
+  height: 1.55rem;
+  place-items: center;
+  padding: 0 0.3rem;
+  border-radius: 999px;
+  background: var(--gold);
+  color: #080808;
+  font-size: 0.68rem;
+}
+
+.service-picker .adjustment-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.service-picker .adjustment-actions button {
+  min-height: 2.45rem;
+  justify-content: center;
+  border-style: dashed;
+  color: var(--gold-light);
+  font-size: 0.66rem;
+  font-weight: 800;
+  text-align: center;
+  text-transform: uppercase;
 }
 
 .service-picker button:hover {
@@ -590,6 +647,44 @@ main {
   position: relative;
   padding: 2rem;
   text-align: center;
+}
+
+.adjustment-dialog {
+  display: grid;
+  gap: 1rem;
+  text-align: left;
+}
+
+.adjustment-dialog h2 {
+  margin: 0;
+}
+
+.cash-quick-actions {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.45rem;
+  margin: 0.7rem 0 1rem;
+}
+
+.cash-quick-actions button {
+  min-height: 2.55rem;
+  padding: 0.4rem;
+  border: 1px solid var(--graphite);
+  border-radius: 0.45rem;
+  background: var(--surface-raised);
+  color: var(--foreground);
+  font-size: 0.66rem;
+  font-weight: 800;
+}
+
+.cash-quick-actions button:first-child {
+  color: var(--gold-light);
+}
+
+.cash-warning {
+  margin: 0.6rem 0 0;
+  color: #e9a1a1;
+  font-size: 0.7rem;
 }
 
 .dialog-close {
@@ -920,6 +1015,12 @@ main {
   .service-picker > div,
   .payment-methods > div {
     grid-template-columns: 1fr;
+  }
+
+  .walk-in-customer,
+  .service-picker .adjustment-actions,
+  .cash-quick-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .payment-methods label {

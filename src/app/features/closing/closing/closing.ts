@@ -1,7 +1,8 @@
 import { CurrencyPipe, DatePipe } from '@angular/common';
-import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { NonNullableFormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { SaleHistoryItem } from '../../../core/models/backoffice.model';
+import { CashDrawer } from '../../../core/hardware/cash-drawer';
 import { PosHeader } from '../../../shared/pos-header/pos-header/pos-header';
 import { BackofficeStore } from '../../backoffice/backoffice-store';
 
@@ -14,7 +15,10 @@ import { BackofficeStore } from '../../backoffice/backoffice-store';
 })
 export class Closing implements OnInit {
   private readonly formBuilder = inject(NonNullableFormBuilder);
+  private readonly cashDrawer = inject(CashDrawer);
   protected readonly store = inject(BackofficeStore);
+  protected readonly drawerWorking = signal(false);
+  protected readonly drawerMessage = signal<string | null>(null);
   protected readonly form = this.formBuilder.group({
     businessDate: [madridDateKey(new Date()), Validators.required],
     cashCountedEuros: [0, [Validators.required, Validators.min(0)]],
@@ -49,6 +53,20 @@ export class Closing implements OnInit {
     if (this.form.invalid || this.existingClosing()) return;
     const value = this.form.getRawValue();
     await this.store.closeDay(value.businessDate, Math.round(value.cashCountedEuros * 100));
+  }
+
+  protected async openDrawer(): Promise<void> {
+    if (this.drawerWorking()) return;
+    this.drawerWorking.set(true);
+    const result = await this.cashDrawer.open();
+    this.drawerMessage.set(
+      result === 'opened'
+        ? 'Cajón abierto.'
+        : result === 'not-configured'
+          ? 'El puente local del cajón todavía no está configurado.'
+          : 'No se pudo contactar con el cajón. Comprueba la impresora o el puente local.',
+    );
+    this.drawerWorking.set(false);
   }
 }
 

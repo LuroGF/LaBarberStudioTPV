@@ -20,16 +20,18 @@
 
       @if (supabase.configured) {
         <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
-          <label for="email">Correo electrónico</label>
+          <label for="username">Usuario</label>
           <input
-            id="email"
-            type="email"
-            formControlName="email"
+            id="username"
+            type="text"
+            formControlName="username"
             autocomplete="username"
-            placeholder="tu@email.com"
+            autocapitalize="none"
+            autocorrect="off"
+            placeholder="Tu usuario"
           />
-          @if (form.controls.email.touched && form.controls.email.invalid) {
-            <small class="field-error">Escribe un correo válido.</small>
+          @if (form.controls.username.touched && form.controls.username.invalid) {
+            <small class="field-error">Escribe un usuario válido.</small>
           }
 
           <label for="password">Contraseña</label>

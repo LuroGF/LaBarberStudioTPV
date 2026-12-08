@@ -32,6 +32,9 @@ export class CashRegister implements OnInit {
   protected readonly ticketPreviewOpen = signal(false);
   protected readonly paymentPending = signal(false);
   protected readonly cashReceived = signal('');
+  protected readonly adjustmentDialog = signal<'manual' | 'discount' | null>(null);
+  protected readonly adjustmentDescription = signal('');
+  protected readonly adjustmentAmount = signal('');
   protected readonly drawerMessage = signal<string | null>(null);
   protected readonly drawerFallbackReady = signal(false);
   protected readonly cashReceivedCents = computed(() => {
@@ -40,6 +43,9 @@ export class CashRegister implements OnInit {
   });
   protected readonly changeCents = computed(() =>
     Math.max(0, this.cashReceivedCents() - this.store.cartTotal()),
+  );
+  protected readonly cashReceivedValid = computed(
+    () => this.cashReceivedCents() >= this.store.cartTotal(),
   );
 
   ngOnInit(): void {
@@ -81,9 +87,48 @@ export class CashRegister implements OnInit {
     this.cashReceived.set((event.target as HTMLInputElement).value);
   }
 
+  protected setCashReceivedCents(amountCents: number): void {
+    this.cashReceived.set((amountCents / 100).toFixed(2));
+  }
+
+  protected updateWalkInCustomer(field: 'name' | 'phone', event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    this.store.setWalkInCustomer(
+      field === 'name' ? value : this.store.walkInCustomerName(),
+      field === 'phone' ? value : this.store.walkInCustomerPhone(),
+    );
+  }
+
+  protected openAdjustmentDialog(mode: 'manual' | 'discount'): void {
+    this.adjustmentDescription.set(mode === 'discount' ? 'Descuento comercial' : 'Servicio libre');
+    this.adjustmentAmount.set('');
+    this.adjustmentDialog.set(mode);
+  }
+
+  protected closeAdjustmentDialog(): void {
+    this.adjustmentDialog.set(null);
+  }
+
+  protected updateAdjustment(field: 'description' | 'amount', event: Event): void {
+    const value = (event.target as HTMLInputElement).value;
+    if (field === 'description') this.adjustmentDescription.set(value);
+    else this.adjustmentAmount.set(value);
+  }
+
+  protected applyAdjustment(): void {
+    const amount = Number(this.adjustmentAmount().replace(',', '.'));
+    const amountCents = Number.isFinite(amount) ? Math.round(amount * 100) : 0;
+    const mode = this.adjustmentDialog();
+    if (!mode || amountCents <= 0) return;
+    if (mode === 'manual') this.store.addManualItem(this.adjustmentDescription(), amountCents);
+    else this.store.applyDiscount(this.adjustmentDescription(), amountCents);
+    this.closeAdjustmentDialog();
+  }
+
   protected async confirmPayment(): Promise<void> {
     const method = this.paymentDialog();
     if (!method || this.paymentPending()) return;
+    if (method === 'cash' && !this.cashReceivedValid()) return;
     this.paymentPending.set(true);
 
     if (method === 'cash' && !this.drawerFallbackReady()) {

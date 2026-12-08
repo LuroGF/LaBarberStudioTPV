@@ -1,59 +1,48 @@
-# RecoveryTemplate
+# La Barber Studio TPV
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 21.2.30.
+TPV web en Angular para cobrar citas y ventas sin cita, conectado al mismo proyecto Supabase que la web de La Barber Studio.
 
-## Development server
-
-To start a local development server, run:
+## Desarrollo
 
 ```bash
-ng serve
+npm install
+npm start
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+La aplicación se abre en `http://localhost:4200`. El acceso por nombre de usuario usa la función segura `/api/login`; para probar ese acceso localmente hay que ejecutar el proyecto mediante Vercel CLI o desplegar una vista previa. El correo real de Supabase nunca se expone en el formulario.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+## Comprobaciones
 
 ```bash
-ng generate component component-name
+npm run build
+npm test
+npm run verify:supabase
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+## Configuración de Vercel
 
-```bash
-ng generate --help
-```
+La función `/api/login` necesita estas variables, configuradas para cada entorno de Vercel:
 
-## Building
+- `SUPABASE_URL`
+- `SUPABASE_ANON_KEY`
+- `SUPABASE_SERVICE_ROLE_KEY`
 
-To build the project run:
+La clave `service_role` solo puede existir como secreto del servidor de Vercel. No debe guardarse en Angular, Git ni variables expuestas al navegador.
 
-```bash
-ng build
-```
+## Base de datos
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+Las migraciones están en `supabase/migrations`. La `0014_pos_customer_adjustments.sql` incorpora al cobro real:
 
-## Running unit tests
+- cliente y teléfono opcionales para ventas sin cita;
+- cantidades repetidas de un mismo servicio;
+- importes libres y un descuento por venta;
+- recálculo y validación de todos los importes dentro de PostgreSQL.
 
-To execute unit tests with the [Vitest](https://vitest.dev/) test runner, use the following command:
+La migración debe aplicarse antes de publicar esta versión.
 
-```bash
-ng test
-```
+## Documentación
 
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- [Arquitectura](docs/ARCHITECTURE.md)
+- [Cajón portamonedas](docs/CASH_DRAWER.md)
+- [Preparación para VERI*FACTU](docs/VERIFACTU_READINESS.md)
+- [Borrador de declaración responsable](docs/DECLARACION_RESPONSABLE_BORRADOR.md)

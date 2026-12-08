@@ -1,6 +1,7 @@
 <app-pos-header />
 <main>
-  <header class="page-heading"><div><p class="eyebrow">Control diario</p><h1>Cierre de caja</h1><p>Compara el efectivo registrado con el contado</p></div></header>
+  <header class="page-heading"><div><p class="eyebrow">Control diario</p><h1>Cierre de caja</h1><p>Compara el efectivo registrado con el contado</p></div><button type="button" class="drawer-action" [disabled]="drawerWorking()" (click)="openDrawer()">{{ drawerWorking() ? 'Abriendo…' : 'Abrir cajón' }}</button></header>
+  @if (drawerMessage()) { <p class="notice" role="status">{{ drawerMessage() }}</p> }
   @if (store.error()) { <p class="notice notice--error" role="alert">{{ store.error() }}</p> }
 
   <form class="closing-form" [formGroup]="form" (ngSubmit)="closeDay()">

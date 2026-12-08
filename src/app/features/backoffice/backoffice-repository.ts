@@ -20,7 +20,7 @@ export class BackofficeRepository {
       client
         .from('sales')
         .select(
-          'id, subtotal_cents, tax_cents, total_cents, tax_rate_bps, paid_at, customers(full_name), sale_items(description), payments(method), fiscal_documents(*)',
+          'id, customer_name_snapshot, subtotal_cents, tax_cents, total_cents, tax_rate_bps, paid_at, customers(full_name), sale_items(description), payments(method), fiscal_documents(*)',
         )
         .eq('status', 'paid')
         .order('paid_at', { ascending: false })
@@ -113,7 +113,10 @@ function parseSale(value: unknown): SaleHistoryItem | null {
   }
   return {
     id: value['id'],
-    customerName: stringValue(customer?.['full_name']) ?? 'Cliente',
+    customerName:
+      stringValue(customer?.['full_name']) ??
+      stringValue(value['customer_name_snapshot']) ??
+      'Cliente',
     description: itemDescriptions.join(', ') || 'Servicio de peluquería',
     totalCents: value['total_cents'],
     subtotalCents: value['subtotal_cents'],

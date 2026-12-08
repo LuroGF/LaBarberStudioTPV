@@ -77,7 +77,9 @@ describe('CashRegisterStore with live data', () => {
     expect(repository.checkoutSale).toHaveBeenCalledWith(
       expect.objectContaining({
         appointmentId: 'live-appointment',
-        serviceIds: [],
+        items: [],
+        customerName: null,
+        customerPhone: null,
         paymentMethod: 'card',
       }),
     );
@@ -101,9 +103,9 @@ describe('CashRegisterStore with live data', () => {
       checkoutSale: vi.fn().mockResolvedValue({
         saleId: '87654321-aaaa-bbbb-cccc-123456789012',
         paymentId: 'payment-walk-in',
-        totalCents: 1700,
-        subtotalCents: 1405,
-        taxCents: 295,
+        totalCents: 2700,
+        subtotalCents: 2231,
+        taxCents: 469,
         taxRateBps: 2100,
         paymentMethod: 'cash',
         paidAt: '2026-11-22T11:00:00+01:00',
@@ -116,7 +118,11 @@ describe('CashRegisterStore with live data', () => {
     await store.loadToday();
     store.beginWalkIn();
     store.addService('cut');
+    store.addService('cut');
     store.addService('beard');
+    store.setWalkInCustomer('Pablo', '600 123 123');
+    store.addManualItem('Repaso de cuello', 300);
+    store.applyDiscount('Promoción', 300);
     store.setPaymentMethod('cash');
 
     await store.chargeSelected();
@@ -124,12 +130,33 @@ describe('CashRegisterStore with live data', () => {
     expect(repository.checkoutSale).toHaveBeenCalledWith(
       expect.objectContaining({
         appointmentId: null,
-        serviceIds: ['cut', 'beard'],
+        customerName: 'Pablo',
+        customerPhone: '600 123 123',
+        items: [
+          {
+            serviceId: 'cut',
+            description: 'Corte',
+            quantity: 2,
+            unitPriceCents: 1000,
+            kind: 'service',
+          },
+          {
+            serviceId: 'beard',
+            description: 'Barba',
+            quantity: 1,
+            unitPriceCents: 700,
+            kind: 'service',
+          },
+          expect.objectContaining({ kind: 'manual', unitPriceCents: 300 }),
+          expect.objectContaining({ kind: 'discount', unitPriceCents: -300 }),
+        ],
         paymentMethod: 'cash',
       }),
     );
-    expect(store.receipt()?.items).toHaveLength(2);
-    expect(store.receipt()?.totalCents).toBe(1700);
-    expect(store.collectedByMethod().cash).toBe(1700);
+    expect(store.receipt()?.items).toHaveLength(4);
+    expect(store.receipt()?.customerName).toBe('Pablo');
+    expect(store.receipt()?.customerPhone).toBe('600 123 123');
+    expect(store.receipt()?.totalCents).toBe(2700);
+    expect(store.collectedByMethod().cash).toBe(2700);
   });
 });

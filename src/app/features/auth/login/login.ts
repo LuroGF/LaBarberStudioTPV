@@ -20,7 +20,7 @@ export class Login {
   protected readonly supabase = inject(SupabaseClient);
   protected readonly submitting = signal(false);
   protected readonly form = this.formBuilder.group({
-    email: ['', [Validators.required, Validators.email]],
+    username: ['', [Validators.required, Validators.pattern(/^[a-zA-Z0-9._-]{3,32}$/)]],
     password: ['', [Validators.required, Validators.minLength(6)]],
   });
 
@@ -31,8 +31,8 @@ export class Login {
     }
 
     this.submitting.set(true);
-    const { email, password } = this.form.getRawValue();
-    const success = await this.auth.signIn(email.trim(), password);
+    const { username, password } = this.form.getRawValue();
+    const success = await this.auth.signIn(username.trim().toLowerCase(), password);
     this.submitting.set(false);
     if (!success) return;
 

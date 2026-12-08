@@ -26,7 +26,7 @@ export class AuthStore {
     return this.initialization;
   }
 
-  async signIn(email: string, password: string): Promise<boolean> {
+  async signIn(username: string, password: string): Promise<boolean> {
     const client = this.supabase.optionalClient;
     if (!client) {
       this.statusState.set('demo');
@@ -36,10 +36,43 @@ export class AuthStore {
 
     this.statusState.set('loading');
     this.errorState.set(null);
-    const { error } = await client.auth.signInWithPassword({ email, password });
+    let response: Response;
+    try {
+      response = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, password }),
+      });
+    } catch {
+      this.statusState.set('anonymous');
+      this.errorState.set('No se pudo contactar con el servicio de acceso.');
+      return false;
+    }
+
+    const payload = (await response.json().catch(() => null)) as
+      | { accessToken?: unknown; refreshToken?: unknown }
+      | null;
+    if (
+      !response.ok ||
+      typeof payload?.accessToken !== 'string' ||
+      typeof payload.refreshToken !== 'string'
+    ) {
+      this.statusState.set('anonymous');
+      this.errorState.set(
+        response.status === 503
+          ? 'El acceso por usuario todavía no está configurado en Vercel.'
+          : 'El usuario o la contraseña no son correctos.',
+      );
+      return false;
+    }
+
+    const { error } = await client.auth.setSession({
+      access_token: payload.accessToken,
+      refresh_token: payload.refreshToken,
+    });
     if (error) {
       this.statusState.set('anonymous');
-      this.errorState.set('El correo o la contraseña no son correctos.');
+      this.errorState.set('No se pudo iniciar la sesión del TPV.');
       return false;
     }
 

@@ -60,6 +60,8 @@ export class CashRegisterStore {
   ]);
   private readonly selectedAppointmentIdState = signal<string | null>('appointment-2');
   private readonly walkInState = signal(false);
+  private readonly walkInCustomerNameState = signal('');
+  private readonly walkInCustomerPhoneState = signal('');
   private readonly cartState = signal<PosCartLine[]>([
     appointmentLine(
       demoAppointment(
@@ -90,6 +92,8 @@ export class CashRegisterStore {
   readonly charging = this.chargingState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly paymentMethod = this.paymentMethodState.asReadonly();
+  readonly walkInCustomerName = this.walkInCustomerNameState.asReadonly();
+  readonly walkInCustomerPhone = this.walkInCustomerPhoneState.asReadonly();
   readonly receipt = this.receiptState.asReadonly();
   readonly selectedAppointment = computed(
     () =>
@@ -164,6 +168,8 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(true);
     this.cartState.set([]);
+    this.walkInCustomerNameState.set('');
+    this.walkInCustomerPhoneState.set('');
     this.requestIdState.set(createRequestId());
     this.receiptState.set(null);
     this.errorState.set(null);
@@ -173,6 +179,8 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(false);
     this.cartState.set([]);
+    this.walkInCustomerNameState.set('');
+    this.walkInCustomerPhoneState.set('');
     this.receiptState.set(null);
   }
 
@@ -188,6 +196,7 @@ export class CashRegisterStore {
           {
             key: `service-${service.id}`,
             serviceId: service.id,
+            kind: 'service',
             description: service.name,
             quantity: 1,
             unitPriceCents: service.priceCents,
@@ -206,6 +215,52 @@ export class CashRegisterStore {
           : line,
       );
     });
+  }
+
+  serviceQuantity(serviceId: string): number {
+    return this.cartState().find((line) => line.serviceId === serviceId)?.quantity ?? 0;
+  }
+
+  setWalkInCustomer(name: string, phone: string): void {
+    this.walkInCustomerNameState.set(name.slice(0, 120));
+    this.walkInCustomerPhoneState.set(phone.slice(0, 30));
+  }
+
+  addManualItem(description: string, amountCents: number): void {
+    if (this.saleMode() === null) this.beginWalkIn();
+    const cleanDescription = description.trim().slice(0, 120) || 'Servicio libre';
+    if (!Number.isInteger(amountCents) || amountCents <= 0) return;
+    this.cartState.update((lines) => [
+      ...lines,
+      {
+        key: `manual-${createRequestId()}`,
+        serviceId: null,
+        kind: 'manual',
+        description: cleanDescription,
+        quantity: 1,
+        unitPriceCents: amountCents,
+        totalCents: amountCents,
+        removable: true,
+      },
+    ]);
+  }
+
+  applyDiscount(description: string, amountCents: number): void {
+    if (!Number.isInteger(amountCents) || amountCents <= 0 || amountCents >= this.cartTotal()) return;
+    const cleanDescription = description.trim().slice(0, 120) || 'Descuento comercial';
+    this.cartState.update((lines) => [
+      ...lines.filter((line) => line.kind !== 'discount'),
+      {
+        key: `discount-${createRequestId()}`,
+        serviceId: null,
+        kind: 'discount',
+        description: cleanDescription,
+        quantity: 1,
+        unitPriceCents: -amountCents,
+        totalCents: -amountCents,
+        removable: true,
+      },
+    ]);
   }
 
   removeService(key: string): void {
@@ -234,10 +289,18 @@ export class CashRegisterStore {
     const method = this.paymentMethodState();
     const lines = this.cartState();
     const total = this.cartTotal();
-    const customerName = appointment?.customerName ?? 'Cliente sin cita';
-    const serviceIds = lines
-      .filter((line) => line.removable && line.serviceId !== null)
-      .flatMap((line) => Array.from({ length: line.quantity }, () => line.serviceId as string));
+    const walkInName = this.walkInCustomerNameState().trim();
+    const walkInPhone = this.walkInCustomerPhoneState().trim();
+    const customerName = appointment?.customerName ?? (walkInName || 'Cliente sin cita');
+    const checkoutItems = lines
+      .filter((line) => line.removable)
+      .map((line) => ({
+        serviceId: line.serviceId,
+        description: line.description,
+        quantity: line.quantity,
+        unitPriceCents: line.unitPriceCents,
+        kind: line.kind as 'service' | 'manual' | 'discount',
+      }));
 
     if (this.modeState() === 'live') {
       this.chargingState.set(true);
@@ -246,7 +309,9 @@ export class CashRegisterStore {
         const result = await this.repository.checkoutSale({
           requestId: this.requestIdState(),
           appointmentId: appointment?.id ?? null,
-          serviceIds,
+          items: checkoutItems,
+          customerName: appointment ? null : walkInName || null,
+          customerPhone: appointment ? null : walkInPhone || null,
           paymentMethod: method,
         });
         if (appointment) this.markAppointmentPaid(appointment.id);
@@ -260,6 +325,7 @@ export class CashRegisterStore {
         this.receiptState.set({
           receiptNumber: `VENTA-${result.saleId.slice(0, 8).toUpperCase()}`,
           customerName,
+          customerPhone: appointment ? null : walkInPhone || null,
           items: receiptLines(lines),
           totalCents: result.totalCents,
           subtotalCents: result.subtotalCents,
@@ -290,6 +356,7 @@ export class CashRegisterStore {
     this.receiptState.set({
       receiptNumber: `BORRADOR-${String(this.paymentsState().length).padStart(4, '0')}`,
       customerName,
+      customerPhone: appointment ? null : walkInPhone || null,
       items: receiptLines(lines),
       totalCents: total,
       subtotalCents,
@@ -322,6 +389,8 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(false);
     this.cartState.set([]);
+    this.walkInCustomerNameState.set('');
+    this.walkInCustomerPhoneState.set('');
   }
 
   private recordPayment(
@@ -370,6 +439,7 @@ function appointmentLine(appointment: PosAppointment): PosCartLine {
   return {
     key: `appointment-${appointment.id}`,
     serviceId: appointment.serviceId,
+    kind: 'appointment',
     description: appointment.serviceName,
     quantity: 1,
     unitPriceCents: appointment.priceCents,
