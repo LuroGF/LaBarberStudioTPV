@@ -1,3 +1,5 @@
+import { createClient } from '@supabase/supabase-js';
+
 const USERNAME_PATTERN = /^[a-z0-9][a-z0-9._-]{2,31}$/;
 
 export default async function handler(request, response) {
@@ -6,10 +8,11 @@ export default async function handler(request, response) {
     return response.status(405).json({ error: 'METHOD_NOT_ALLOWED' });
   }
 
-  const username = String(request.body?.username ?? '').trim().toLowerCase();
-  const password = String(request.body?.password ?? '');
+  const body = await requestBody(request);
+  const username = String(body?.username ?? '').trim().toLowerCase();
+  const password = String(body?.password ?? '');
   if (!USERNAME_PATTERN.test(username) || password.length < 1 || password.length > 200) {
-    return response.status(401).json({ error: 'INVALID_CREDENTIALS' });
+    return invalidCredentials(response);
   }
 
   const supabaseUrl = process.env.SUPABASE_URL;
@@ -20,40 +23,30 @@ export default async function handler(request, response) {
   }
 
   try {
-    const profileResponse = await fetch(
-      `${supabaseUrl}/rest/v1/profiles?select=id&login_username=eq.${encodeURIComponent(username)}&role=eq.admin`,
-      {
-        headers: {
-          apikey: serviceRoleKey,
-          Authorization: `Bearer ${serviceRoleKey}`,
-          Accept: 'application/vnd.pgrst.object+json',
-        },
-      },
-    );
-    if (!profileResponse.ok) return invalidCredentials(response);
-    const profile = await profileResponse.json();
-    if (typeof profile?.id !== 'string') return invalidCredentials(response);
-
-    const userResponse = await fetch(`${supabaseUrl}/auth/v1/admin/users/${profile.id}`, {
-      headers: {
-        apikey: serviceRoleKey,
-        Authorization: `Bearer ${serviceRoleKey}`,
-      },
+    const admin = createClient(supabaseUrl, serviceRoleKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
     });
-    if (!userResponse.ok) return invalidCredentials(response);
-    const user = await userResponse.json();
-    if (typeof user?.email !== 'string') return invalidCredentials(response);
+    const { data: profile, error: profileError } = await admin
+      .from('profiles')
+      .select('id')
+      .eq('login_username', username)
+      .eq('role', 'admin')
+      .maybeSingle();
+    if (profileError || !profile) return invalidCredentials(response);
 
-    const tokenResponse = await fetch(`${supabaseUrl}/auth/v1/token?grant_type=password`, {
-      method: 'POST',
-      headers: { apikey: anonKey, 'Content-Type': 'application/json' },
-      body: JSON.stringify({ email: user.email, password }),
+    const { data: userResult, error: userError } = await admin.auth.admin.getUserById(profile.id);
+    const email = userResult.user?.email;
+    if (userError || !email) return invalidCredentials(response);
+
+    const auth = createClient(supabaseUrl, anonKey, {
+      auth: { autoRefreshToken: false, persistSession: false },
     });
-    if (!tokenResponse.ok) return invalidCredentials(response);
-    const session = await tokenResponse.json();
-    if (typeof session?.access_token !== 'string' || typeof session?.refresh_token !== 'string') {
-      return invalidCredentials(response);
-    }
+    const { data: sessionResult, error: sessionError } = await auth.auth.signInWithPassword({
+      email,
+      password,
+    });
+    const session = sessionResult.session;
+    if (sessionError || !session) return invalidCredentials(response);
 
     response.setHeader('Cache-Control', 'no-store');
     return response.status(200).json({
@@ -62,6 +55,26 @@ export default async function handler(request, response) {
     });
   } catch {
     return response.status(503).json({ error: 'LOGIN_UNAVAILABLE' });
+  }
+}
+
+async function requestBody(request) {
+  if (request.body && typeof request.body === 'object') return request.body;
+  if (typeof request.body === 'string') {
+    try {
+      return JSON.parse(request.body);
+    } catch {
+      return null;
+    }
+  }
+
+  const chunks = [];
+  for await (const chunk of request) chunks.push(chunk);
+  if (chunks.length === 0) return null;
+  try {
+    return JSON.parse(Buffer.concat(chunks).toString('utf8'));
+  } catch {
+    return null;
   }
 }
 
