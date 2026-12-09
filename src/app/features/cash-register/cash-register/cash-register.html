@@ -272,7 +272,7 @@
               [disabled]="store.cartTotal() === 0"
               (click)="openTicketPreview()"
             >
-              Vista previa del ticket
+              Ver ticket
             </button>
             <button
               class="charge-action"
@@ -314,13 +314,19 @@
         class="receipt-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="ticket-preview-title"
+        aria-label="Ticket"
       >
         <div class="receipt-paper">
-          <header>
-            <p class="receipt-brand">LA BARBER STUDIO</p>
-            <h2 id="ticket-preview-title">Vista previa del ticket</h2>
-            <span>Borrador · No válido como justificante</span>
+          <header class="receipt-header">
+            <app-brand-mark />
+            <address class="receipt-business">
+              <strong>LA BARBER STUDIO</strong>
+              <span>Calle de Gazaperas 18</span>
+              <span>28944 Fuenlabrada, Madrid</span>
+              <span>Tel. +34 664 573 491</span>
+              <span>www.labarberstudio.es</span>
+            </address>
+            <p class="receipt-status">Borrador · No válido como justificante</p>
           </header>
           <dl class="receipt-meta">
             <div>
@@ -382,7 +388,7 @@
         <div class="receipt-actions">
           <button type="button" class="receipt-close" (click)="closeTicketPreview()">Cerrar</button>
           <button type="button" class="receipt-print" (click)="printReceipt()">
-            Imprimir prueba
+            Imprimir borrador
           </button>
         </div>
       </section>
@@ -559,13 +565,19 @@
         class="receipt-dialog"
         role="dialog"
         aria-modal="true"
-        aria-labelledby="receipt-title"
+        aria-label="Justificante de pago"
       >
         <div class="receipt-paper">
-          <header>
-            <p class="receipt-brand">LA BARBER STUDIO</p>
-            <h2 id="receipt-title">Justificante de pago</h2>
-            <span>Documento no fiscal</span>
+          <header class="receipt-header">
+            <app-brand-mark />
+            <address class="receipt-business">
+              <strong>LA BARBER STUDIO</strong>
+              <span>Calle de Gazaperas 18</span>
+              <span>28944 Fuenlabrada, Madrid</span>
+              <span>Tel. +34 664 573 491</span>
+              <span>www.labarberstudio.es</span>
+            </address>
+            <p class="receipt-status">Documento no fiscal</p>
           </header>
           <dl class="receipt-meta">
             <div>

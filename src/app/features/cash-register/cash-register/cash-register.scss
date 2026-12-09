@@ -847,16 +847,38 @@ main {
   color: #181613;
 }
 
-.receipt-paper header {
+.receipt-header {
+  display: grid;
+  justify-items: center;
+  gap: 0.85rem;
+  padding-bottom: 1.25rem;
+  border-bottom: 1px dashed #b9afa0;
   text-align: center;
 }
 
-.receipt-paper h2 {
-  margin: 0.4rem 0;
-  font-size: 1.1rem;
+.receipt-header app-brand-mark {
+  --brand-logo-width: min(13.5rem, 82%);
 }
 
-.receipt-paper header span {
+.receipt-business {
+  display: grid;
+  gap: 0.18rem;
+  margin: 0;
+  color: #3d3831;
+  font-size: 0.68rem;
+  font-style: normal;
+  line-height: 1.45;
+}
+
+.receipt-business strong {
+  margin-bottom: 0.12rem;
+  color: #181613;
+  font-size: 0.72rem;
+  letter-spacing: 0.1em;
+}
+
+.receipt-status {
+  margin: 0;
   padding: 0.2rem 0.45rem;
   border: 1px solid #b9afa0;
   border-radius: 999px;
@@ -864,13 +886,6 @@ main {
   font-size: 0.58rem;
   font-weight: 800;
   text-transform: uppercase;
-}
-
-.receipt-brand {
-  margin: 0;
-  font-size: 0.8rem;
-  font-weight: 900;
-  letter-spacing: 0.16em;
 }
 
 .receipt-meta,
@@ -1065,5 +1080,12 @@ main {
   .receipt-paper {
     margin: 0;
     padding: 8mm 6mm;
+    background: #fff;
+    color: #000;
+    print-color-adjust: exact;
+  }
+
+  .receipt-header app-brand-mark {
+    --brand-logo-width: 54mm;
   }
 }

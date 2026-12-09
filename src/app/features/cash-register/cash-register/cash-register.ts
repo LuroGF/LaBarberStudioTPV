@@ -9,12 +9,13 @@ import {
 } from '@angular/core';
 import { CashDrawer } from '../../../core/hardware/cash-drawer';
 import { PaymentMethod } from '../../../core/models/pos.model';
+import { BrandMark } from '../../../shared/brand-mark/brand-mark/brand-mark';
 import { PosHeader } from '../../../shared/pos-header/pos-header/pos-header';
 import { CashRegisterStore } from '../cash-register-store';
 
 @Component({
   selector: 'app-cash-register',
-  imports: [PosHeader, CurrencyPipe, DatePipe],
+  imports: [PosHeader, BrandMark, CurrencyPipe, DatePipe],
   templateUrl: './cash-register.html',
   styleUrl: './cash-register.scss',
   changeDetection: ChangeDetectionStrategy.OnPush,
