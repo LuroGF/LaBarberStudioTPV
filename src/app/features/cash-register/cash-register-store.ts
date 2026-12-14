@@ -60,8 +60,6 @@ export class CashRegisterStore {
   ]);
   private readonly selectedAppointmentIdState = signal<string | null>('appointment-2');
   private readonly walkInState = signal(false);
-  private readonly walkInCustomerNameState = signal('');
-  private readonly walkInCustomerPhoneState = signal('');
   private readonly cartState = signal<PosCartLine[]>([
     appointmentLine(
       demoAppointment(
@@ -92,8 +90,6 @@ export class CashRegisterStore {
   readonly charging = this.chargingState.asReadonly();
   readonly error = this.errorState.asReadonly();
   readonly paymentMethod = this.paymentMethodState.asReadonly();
-  readonly walkInCustomerName = this.walkInCustomerNameState.asReadonly();
-  readonly walkInCustomerPhone = this.walkInCustomerPhoneState.asReadonly();
   readonly receipt = this.receiptState.asReadonly();
   readonly selectedAppointment = computed(
     () =>
@@ -168,8 +164,6 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(true);
     this.cartState.set([]);
-    this.walkInCustomerNameState.set('');
-    this.walkInCustomerPhoneState.set('');
     this.requestIdState.set(createRequestId());
     this.receiptState.set(null);
     this.errorState.set(null);
@@ -179,8 +173,6 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(false);
     this.cartState.set([]);
-    this.walkInCustomerNameState.set('');
-    this.walkInCustomerPhoneState.set('');
     this.receiptState.set(null);
   }
 
@@ -219,11 +211,6 @@ export class CashRegisterStore {
 
   serviceQuantity(serviceId: string): number {
     return this.cartState().find((line) => line.serviceId === serviceId)?.quantity ?? 0;
-  }
-
-  setWalkInCustomer(name: string, phone: string): void {
-    this.walkInCustomerNameState.set(name.slice(0, 120));
-    this.walkInCustomerPhoneState.set(phone.slice(0, 30));
   }
 
   addManualItem(description: string, amountCents: number): void {
@@ -289,9 +276,7 @@ export class CashRegisterStore {
     const method = this.paymentMethodState();
     const lines = this.cartState();
     const total = this.cartTotal();
-    const walkInName = this.walkInCustomerNameState().trim();
-    const walkInPhone = this.walkInCustomerPhoneState().trim();
-    const customerName = appointment?.customerName ?? (walkInName || 'Cliente sin cita');
+    const customerName = appointment?.customerName ?? 'Venta sin cita';
     const checkoutItems = lines
       .filter((line) => line.removable)
       .map((line) => ({
@@ -310,8 +295,8 @@ export class CashRegisterStore {
           requestId: this.requestIdState(),
           appointmentId: appointment?.id ?? null,
           items: checkoutItems,
-          customerName: appointment ? null : walkInName || null,
-          customerPhone: appointment ? null : walkInPhone || null,
+          customerName: appointment ? null : 'Venta sin cita',
+          customerPhone: null,
           paymentMethod: method,
         });
         if (appointment) this.markAppointmentPaid(appointment.id);
@@ -325,7 +310,7 @@ export class CashRegisterStore {
         this.receiptState.set({
           receiptNumber: `VENTA-${result.saleId.slice(0, 8).toUpperCase()}`,
           customerName,
-          customerPhone: appointment ? null : walkInPhone || null,
+          customerPhone: null,
           items: receiptLines(lines),
           totalCents: result.totalCents,
           subtotalCents: result.subtotalCents,
@@ -356,7 +341,7 @@ export class CashRegisterStore {
     this.receiptState.set({
       receiptNumber: `BORRADOR-${String(this.paymentsState().length).padStart(4, '0')}`,
       customerName,
-      customerPhone: appointment ? null : walkInPhone || null,
+      customerPhone: null,
       items: receiptLines(lines),
       totalCents: total,
       subtotalCents,
@@ -389,8 +374,6 @@ export class CashRegisterStore {
     this.selectedAppointmentIdState.set(null);
     this.walkInState.set(false);
     this.cartState.set([]);
-    this.walkInCustomerNameState.set('');
-    this.walkInCustomerPhoneState.set('');
   }
 
   private recordPayment(

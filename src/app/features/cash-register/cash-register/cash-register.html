@@ -118,38 +118,10 @@
                 <small>Cita de las {{ time(selected.startsAt) }}</small>
               } @else {
                 <strong>Venta sin cita</strong>
-                <small>El nombre y teléfono son opcionales</small>
+                <small>Cobro rápido sin datos del cliente</small>
               }
             </div>
           </div>
-
-          @if (store.saleMode() === 'walk-in') {
-            <div class="walk-in-customer">
-              <label>
-                <span>Nombre del cliente</span>
-                <input
-                  type="text"
-                  maxlength="120"
-                  autocomplete="name"
-                  placeholder="Ej. Antonio"
-                  [value]="store.walkInCustomerName()"
-                  (input)="updateWalkInCustomer('name', $event)"
-                />
-              </label>
-              <label>
-                <span>Teléfono</span>
-                <input
-                  type="tel"
-                  maxlength="30"
-                  autocomplete="tel"
-                  inputmode="tel"
-                  placeholder="Ej. 600 000 000"
-                  [value]="store.walkInCustomerPhone()"
-                  (input)="updateWalkInCustomer('phone', $event)"
-                />
-              </label>
-            </div>
-          }
 
           <div class="cart-lines">
             @for (line of store.cart(); track line.key) {
@@ -335,12 +307,7 @@
             </div>
             <div>
               <dt>Cliente</dt>
-              <dd>
-                {{ store.selectedAppointment()?.customerName ?? (store.walkInCustomerName() || 'Cliente sin cita') }}
-                @if (store.saleMode() === 'walk-in' && store.walkInCustomerPhone()) {
-                  <br />{{ store.walkInCustomerPhone() }}
-                }
-              </dd>
+              <dd>{{ store.selectedAppointment()?.customerName ?? 'Venta sin cita' }}</dd>
             </div>
             <div>
               <dt>Pago</dt>

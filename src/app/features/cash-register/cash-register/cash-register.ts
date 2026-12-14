@@ -92,14 +92,6 @@ export class CashRegister implements OnInit {
     this.cashReceived.set((amountCents / 100).toFixed(2));
   }
 
-  protected updateWalkInCustomer(field: 'name' | 'phone', event: Event): void {
-    const value = (event.target as HTMLInputElement).value;
-    this.store.setWalkInCustomer(
-      field === 'name' ? value : this.store.walkInCustomerName(),
-      field === 'phone' ? value : this.store.walkInCustomerPhone(),
-    );
-  }
-
   protected openAdjustmentDialog(mode: 'manual' | 'discount'): void {
     this.adjustmentDescription.set(mode === 'discount' ? 'Descuento comercial' : 'Servicio libre');
     this.adjustmentAmount.set('');

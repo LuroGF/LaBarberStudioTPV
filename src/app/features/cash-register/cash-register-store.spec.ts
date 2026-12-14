@@ -120,7 +120,6 @@ describe('CashRegisterStore with live data', () => {
     store.addService('cut');
     store.addService('cut');
     store.addService('beard');
-    store.setWalkInCustomer('Pablo', '600 123 123');
     store.addManualItem('Repaso de cuello', 300);
     store.applyDiscount('Promoción', 300);
     store.setPaymentMethod('cash');
@@ -130,8 +129,8 @@ describe('CashRegisterStore with live data', () => {
     expect(repository.checkoutSale).toHaveBeenCalledWith(
       expect.objectContaining({
         appointmentId: null,
-        customerName: 'Pablo',
-        customerPhone: '600 123 123',
+        customerName: 'Venta sin cita',
+        customerPhone: null,
         items: [
           {
             serviceId: 'cut',
@@ -154,8 +153,8 @@ describe('CashRegisterStore with live data', () => {
       }),
     );
     expect(store.receipt()?.items).toHaveLength(4);
-    expect(store.receipt()?.customerName).toBe('Pablo');
-    expect(store.receipt()?.customerPhone).toBe('600 123 123');
+    expect(store.receipt()?.customerName).toBe('Venta sin cita');
+    expect(store.receipt()?.customerPhone).toBeNull();
     expect(store.receipt()?.totalCents).toBe(2700);
     expect(store.collectedByMethod().cash).toBe(2700);
   });
